@@ -56,7 +56,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
         : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFEAEAEA),
+      backgroundColor:
+          isDark ? const Color(0xFF1A1A1A) : const Color(0xFFEAEAEA),
       body: Stack(
         children: [
           FlutterMap(
@@ -112,36 +113,33 @@ class _DetailsScreenState extends State<DetailsScreen> {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  GestureDetector(
+                  GlassButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: 'Retour',
                     onTap: () => Navigator.pop(context),
-                    child: GlassContainer(
-                      radius: 20,
-                      blur: 12,
-                      padding: const EdgeInsets.all(10),
-                      child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: GlassContainer(
-                      radius: 20,
+                      radius: 22,
                       blur: 12,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      child: Text(widget.weather.cityName, style: AppTypography.value),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 13),
+                      child: Text(
+                        widget.weather.cityName,
+                        style: AppTypography.value,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  GestureDetector(
+                  GlassButton(
+                    icon: _showRadar
+                        ? Icons.layers_rounded
+                        : Icons.layers_clear_rounded,
+                    tooltip:
+                        _showRadar ? 'Masquer le radar' : 'Afficher le radar',
                     onTap: () => setState(() => _showRadar = !_showRadar),
-                    child: GlassContainer(
-                      radius: 20,
-                      blur: 12,
-                      padding: const EdgeInsets.all(10),
-                      child: Icon(
-                        _showRadar ? Icons.layers_rounded : Icons.layers_clear_rounded,
-                        color: Colors.white,
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -154,24 +152,22 @@ class _DetailsScreenState extends State<DetailsScreen> {
             bottom: 140,
             child: Column(
               children: [
-                GestureDetector(
+                GlassButton(
+                  icon: Icons.add_rounded,
+                  tooltip: 'Zoomer',
+                  radius: 16,
+                  size: 20,
+                  padding: 10,
                   onTap: () => _zoom(1),
-                  child: GlassContainer(
-                    radius: 14,
-                    blur: 12,
-                    padding: const EdgeInsets.all(10),
-                    child: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
-                  ),
                 ),
                 const SizedBox(height: 8),
-                GestureDetector(
+                GlassButton(
+                  icon: Icons.remove_rounded,
+                  tooltip: 'Dézoomer',
+                  radius: 16,
+                  size: 20,
+                  padding: 10,
                   onTap: () => _zoom(-1),
-                  child: GlassContainer(
-                    radius: 14,
-                    blur: 12,
-                    padding: const EdgeInsets.all(10),
-                    child: const Icon(Icons.remove_rounded, color: Colors.white, size: 20),
-                  ),
                 ),
               ],
             ),
@@ -189,7 +185,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
               child: Row(
                 children: [
                   Icon(
-                    WeatherIconMapper.getIcon(widget.weather.weatherCode, isDay: widget.weather.isDay),
+                    WeatherIconMapper.getIcon(widget.weather.weatherCode,
+                        isDay: widget.weather.isDay),
                     color: Colors.white,
                     size: 36,
                   ),
@@ -199,7 +196,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          WeatherIconMapper.getLabel(widget.weather.weatherCode),
+                          WeatherIconMapper.getLabel(
+                              widget.weather.weatherCode),
                           style: AppTypography.value,
                         ),
                         Text(

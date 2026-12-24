@@ -7,8 +7,10 @@ class AppColors {
   static const Color textSecondary = Color(0xCCFFFFFF); // blanc 80%
   static const Color textMuted = Color(0x99FFFFFF); // blanc 60%
 
-  static Color glassFill(bool isDark) =>
-      isDark ? const Color(0x59000000) : const Color(0x33FFFFFF);
+  /// Dégradé du verre : reflet clair en haut à gauche, plus transparent ensuite.
+  static List<Color> glassFill(bool isDark) => isDark
+      ? const [Color(0x29FFFFFF), Color(0x33000000), Color(0x4D000000)]
+      : const [Color(0x52FFFFFF), Color(0x1FFFFFFF), Color(0x14FFFFFF)];
 
   static Color glassBorder(bool isDark) =>
       isDark ? const Color(0x33FFFFFF) : const Color(0x4DFFFFFF);
@@ -81,17 +83,25 @@ class WeatherGradients {
 
 /// Typographie (Poppins pour les titres, Inter pour le texte courant)
 class AppTypography {
+  // Garde le texte blanc lisible sur les dégradés clairs (ciel jaune).
+  static const _softShadow = [
+    Shadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 2))
+  ];
+
   static TextStyle temperature = GoogleFonts.poppins(
-    fontSize: 72,
+    fontSize: 88,
     fontWeight: FontWeight.w200,
     color: AppColors.textPrimary,
+    height: 1.05,
+    shadows: _softShadow,
   );
 
   static TextStyle cityName = GoogleFonts.poppins(
     fontSize: 28,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
-    letterSpacing: 0.5,
+    letterSpacing: 1.2,
+    shadows: _softShadow,
   );
 
   static TextStyle condition = GoogleFonts.inter(
@@ -161,4 +171,5 @@ class ApiConstants {
   static const String baseUrl = 'https://api.open-meteo.com/v1/forecast';
   static const String geocodingUrl =
       'https://geocoding-api.open-meteo.com/v1/search';
+  static const Duration timeout = Duration(seconds: 10);
 }

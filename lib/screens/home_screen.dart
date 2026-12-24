@@ -107,72 +107,47 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDark = context.watch<ThemeProvider>().isDarkMode;
 
     final gradient = _weather != null
-        ? WeatherGradients.getGradient(_weather!.weatherCode, isDay: _weather!.isDay)
+        ? WeatherGradients.getGradient(_weather!.weatherCode,
+            isDay: _weather!.isDay)
         : WeatherGradients.getGradient(1, isDay: true);
 
     return Scaffold(
       body: Stack(
         children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 800),
-            curve: Curves.easeInOut,
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(gradient: gradient),
-          ),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 400),
-            width: double.infinity,
-            height: double.infinity,
-            color: AppColors.overlay(isDark),
-          ),
+          GlassBackground(gradient: gradient, isDark: isDark),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
                   const SizedBox(height: 8),
-                  Stack(
-                    alignment: Alignment.center,
+                  Row(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.wb_sunny_rounded, color: Colors.white, size: 20),
-                          const SizedBox(width: 8),
-                          Text('Weather App', style: AppTypography.value.copyWith(fontSize: 17)),
-                        ],
+                      GlassButton(
+                        icon: Icons.map_rounded,
+                        tooltip: 'Carte météo',
+                        onTap: _weather == null
+                            ? null
+                            : () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        DetailsScreen(weather: _weather!),
+                                  ),
+                                ),
                       ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: GestureDetector(
-                          onTap: _weather == null
-                              ? null
-                              : () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => DetailsScreen(weather: _weather!),
-                                    ),
-                                  );
-                                },
-                          child: Icon(
-                            Icons.map_rounded,
-                            color: _weather == null ? Colors.white38 : Colors.white,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: GestureDetector(
-                          onTap: () => context.read<ThemeProvider>().toggleTheme(),
-                          child: Icon(
-                            isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
+                      const Spacer(),
+                      Text('Weather App',
+                          style: AppTypography.value
+                              .copyWith(fontSize: 17, letterSpacing: 0.4)),
+                      const Spacer(),
+                      GlassButton(
+                        icon: isDark
+                            ? Icons.light_mode_rounded
+                            : Icons.dark_mode_rounded,
+                        tooltip: isDark ? 'Mode clair' : 'Mode sombre',
+                        onTap: () =>
+                            context.read<ThemeProvider>().toggleTheme(),
                       ),
                     ],
                   ),
@@ -186,18 +161,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      GestureDetector(
+                      GlassButton(
+                        icon: Icons.my_location_rounded,
+                        tooltip: 'Ma position',
+                        radius: 26,
+                        padding: 15, // même hauteur que la barre de recherche
                         onTap: _loadWeatherFromLocation,
-                        child: GlassContainer(
-                          radius: 26,
-                          blur: 12,
-                          padding: const EdgeInsets.all(14),
-                          child: const Icon(
-                            Icons.my_location_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
                       ),
                     ],
                   ),
@@ -215,19 +184,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: Colors.white));
+      return const Center(
+          child: CircularProgressIndicator(color: Colors.white));
     }
 
     if (_errorMessage != null) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
+        child: GlassContainer(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, color: Colors.white, size: 48),
-              const SizedBox(height: 16),
-              Text(_errorMessage!, textAlign: TextAlign.center, style: AppTypography.condition),
+              const Icon(Icons.cloud_off_rounded,
+                  color: Colors.white, size: 44),
+              const SizedBox(height: 14),
+              Text(_errorMessage!,
+                  textAlign: TextAlign.center, style: AppTypography.condition),
             ],
           ),
         ),
@@ -247,7 +219,8 @@ class _HomeScreenState extends State<HomeScreen> {
             alignment: Alignment.centerLeft,
             child: Text(
               'Prévisions 5 jours',
-              style: AppTypography.label.copyWith(fontSize: 15, color: Colors.white),
+              style: AppTypography.label
+                  .copyWith(fontSize: 15, color: Colors.white),
             ),
           ),
           const SizedBox(height: 14),
@@ -257,7 +230,8 @@ class _HomeScreenState extends State<HomeScreen> {
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               itemCount: weather.forecast.length,
-              itemBuilder: (context, index) => ForecastCard(forecast: weather.forecast[index]),
+              itemBuilder: (context, index) => ForecastCard(
+                  forecast: weather.forecast[index], isToday: index == 0),
             ),
           ),
           const SizedBox(height: 24),
